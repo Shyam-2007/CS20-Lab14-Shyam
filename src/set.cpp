@@ -1,6 +1,7 @@
 #include "project/set.h"
 
 #include <algorithm>
+#include <iterator>
 #include <stdexcept>
 
 Set::Set() = default;
@@ -14,53 +15,76 @@ std::size_t Set::size() const noexcept {
 }
 
 bool Set::contains(int value) const {
-    (void)value;
-    throw std::logic_error("Student implementation required: contains");
+    return std::binary_search(elements_.begin(), elements_.end(), value);
 }
 
 bool Set::insert(int value) {
-    (void)value;
-    throw std::logic_error("Student implementation required: insert");
+   
+    auto pos = std::lower_bound(elements_.begin(), elements_.end(), value);
+    if (pos != elements_.end() && *pos == value) {
+        return false;  // duplicate
+    }
+    elements_.insert(pos, value);
+    return true;
 }
 
 bool Set::erase(int value) {
-    (void)value;
-    throw std::logic_error("Student implementation required: erase");
+    auto pos = std::lower_bound(elements_.begin(), elements_.end(), value);
+    if (pos == elements_.end() || *pos != value) {
+        return false;
+    }
+    elements_.erase(pos);  // removing one element keep the rest sorted
+    return true;
 }
 
+// O(n) 
 void Set::clear() {
-    throw std::logic_error("Student implementation required: clear");
+    elements_.clear();
 }
 
 std::vector<int> Set::toVector() const {
-    throw std::logic_error("Student implementation required: toVector");
+    return elements_;
 }
 
 bool Set::isSubsetOf(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: isSubsetOf");
+    if (size() > other.size()) {
+        return false;  
+    }
+    return std::includes(other.elements_.begin(), other.elements_.end(),
+                         elements_.begin(), elements_.end());
 }
 
 bool Set::equals(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: equals");
+    return elements_ == other.elements_;
 }
 
 Set Set::unionWith(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: unionWith");
+    Set result;
+    result.elements_.reserve(size() + other.size());  
+    std::set_union(elements_.begin(), elements_.end(),
+                   other.elements_.begin(), other.elements_.end(),
+                   std::back_inserter(result.elements_));
+    return result;
 }
 
+
 Set Set::intersectionWith(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: intersectionWith");
+    Set result;
+    result.elements_.reserve(std::min(size(), other.size()));
+    std::set_intersection(elements_.begin(), elements_.end(),
+                          other.elements_.begin(), other.elements_.end(),
+                          std::back_inserter(result.elements_));
+    return result;
 }
 
 Set Set::difference(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: difference");
+    Set result;
+    result.elements_.reserve(size());
+    std::set_difference(elements_.begin(), elements_.end(),
+                        other.elements_.begin(), other.elements_.end(),
+                        std::back_inserter(result.elements_));
+    return result;
 }
-
 bool Set::containsInternal(int value) const {
     return std::find(elements_.begin(), elements_.end(), value) != elements_.end();
 }
